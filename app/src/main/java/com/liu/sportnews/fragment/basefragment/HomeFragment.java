@@ -19,6 +19,7 @@ import com.liu.sportnews.R;
 import com.liu.sportnews.fragment.CategoryFragment;
 import com.liu.sportnews.fragment.FoundFragment;
 import com.liu.sportnews.fragment.MainNewsFragment;
+import com.liu.sportnews.fragment.RecommendNewsFragment;
 
 import java.util.ArrayList;
 
@@ -65,10 +66,12 @@ public class HomeFragment extends Fragment{
     private void initPager() {
 
         mFragmentList.add(MainNewsFragment.newInstance(mContext));
+        mFragmentList.add(RecommendNewsFragment.newInstance(mContext));
         mFragmentList.add(CategoryFragment.newInstance(mContext));
         mFragmentList.add(FoundFragment.newInstance(mContext));
 
         mLableList.add("主页");
+        mLableList.add("推荐");
         mLableList.add("分类");
         mLableList.add("发现");
 
