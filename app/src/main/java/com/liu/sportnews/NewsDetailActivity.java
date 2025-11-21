@@ -17,6 +17,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
 import com.liu.sportnews.bean.CollectsBean.CollectsList;
@@ -27,6 +28,8 @@ import com.liu.sportnews.fragment.basefragment.CollectFragment;
 import com.liu.sportnews.utils.Config;
 import com.liu.sportnews.utils.SharedPrerensUtils;
 import com.liu.sportnews.utils.StatusUtil;
+import com.liu.sportnews.utils.UserBehaviorUtils;
+import com.liu.sportnews.utils.VoiceInteractionUtils;
 import com.zhy.http.okhttp.OkHttpUtils;
 import com.zhy.http.okhttp.callback.StringCallback;
 
@@ -84,11 +87,141 @@ public class NewsDetailActivity extends AppCompatActivity {
             public void onClick(View v) {
                 finish();
             }
+
+    /**
+     * 初始化语音交互
+     */
+    private void initVoiceInteraction() {
+        VoiceInteractionUtils.initVoiceInteraction(this, new VoiceInteractionUtils.VoiceInteractionCallback() {
+            @Override
+            public void onListeningStart() {
+                Toast.makeText(mContext, "开始监听", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onListeningStop() {
+                Toast.makeText(mContext, "停止监听", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onCommandRecognized(String command) {
+                Toast.makeText(mContext, "识别到指令：" + command, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onGetRecommendNews() {
+                // 跳转到主页面查看推荐新闻
+                Intent intent = new Intent(mContext, MainActivity.class);
+                intent.putExtra("show_recommend", true);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onGetHotNews() {
+                // 跳转到主页面查看热门新闻
+                Intent intent = new Intent(mContext, MainActivity.class);
+                intent.putExtra("show_hot", true);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onGetCategoryNews(String category) {
+                // 跳转到分类新闻页面
+                Intent intent = new Intent(mContext, CategoryActivity.class);
+                intent.putExtra(Config.CATEGORY, category);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onNextNews() {
+                Toast.makeText(mContext, "下一条新闻", Toast.LENGTH_SHORT).show();
+                // 这里需要实现下一条新闻的逻辑
+            }
+
+            @Override
+            public void onPreviousNews() {
+                Toast.makeText(mContext, "上一条新闻", Toast.LENGTH_SHORT).show();
+                // 这里需要实现上一条新闻的逻辑
+            }
+
+            @Override
+            public void onPublishComment(String comment) {
+                if (TextUtils.isEmpty(comment)) {
+                    Toast.makeText(mContext, "请说出评论内容", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // 跳转到评论页面并自动填充评论内容
+                Intent intent = new Intent(mContext, CommentActivity.class);
+                intent.putExtra(Config.NEWS_DATA, itemData);
+                intent.putExtra("auto_comment", comment);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onViewComments() {
+                // 跳转到评论页面
+                Intent intent = new Intent(mContext, CommentActivity.class);
+                intent.putExtra(Config.NEWS_DATA, itemData);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onGetWeather(String city) {
+                // 跳转到天气页面
+                Intent intent = new Intent(mContext, WeatherActivity.class);
+                if (!TextUtils.isEmpty(city)) {
+                    intent.putExtra("city", city);
+                }
+                startActivity(intent);
+            }
+
+            @Override
+            public void onFavoriteNews() {
+                // 执行收藏/取消收藏操作
+                mFab.performClick();
+            }
+
+            @Override
+            public void onLikeNews() {
+                // 记录点赞行为
+                if (itemData != null) {
+                    UserBehaviorUtils.recordLike(mContext, itemData);
+                    Toast.makeText(mContext, "点赞成功", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onUnknownCommand(String command) {
+                Toast.makeText(mContext, "未知指令：" + command, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                Toast.makeText(mContext, errorMessage, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    /**
+     * 开始语音识别
+     * @param view 按钮视图
+     */
+    public void startVoiceRecognition(View view) {
+        VoiceInteractionUtils.startListening(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // 销毁语音识别
+        VoiceInteractionUtils.destroy();
+    }
         });
 
         initData();
         setSelected();
         setListener();
+        initVoiceInteraction();
 
         mWebView.setWebViewClient(new WebViewClient() {
             @Override
@@ -105,6 +238,11 @@ public class NewsDetailActivity extends AppCompatActivity {
         });
 
         mWebView.loadUrl(mNewsUrl);
+        
+        // 记录浏览历史
+        if (itemData != null) {
+            UserBehaviorUtils.recordBrowseHistory(mContext, itemData);
+        }
     }
 
     private void initData() {

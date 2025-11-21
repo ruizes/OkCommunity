@@ -86,6 +86,14 @@ public class CommentActivity extends AppCompatActivity {
 
         mTimelineId = getIntent().getStringExtra("timelineId");
         mHeadInfo = (TimelineInfo) getIntent().getSerializableExtra("headInfo");
+        
+        // 自动填充评论内容
+        String autoComment = getIntent().getStringExtra("auto_comment");
+        if (!TextUtils.isEmpty(autoComment)) {
+            mEdit.setText(autoComment);
+            mEdit.setSelection(autoComment.length());
+        }
+        
         mProgressBar.setVisibility(View.VISIBLE);
         if (mTimelineId != null) {
             getDataFromServer(mTimelineId);
