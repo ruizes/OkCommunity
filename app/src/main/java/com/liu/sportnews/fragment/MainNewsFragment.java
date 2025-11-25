@@ -108,6 +108,8 @@ public class MainNewsFragment extends Fragment {
             @Override
             public void onRefresh() {
                 getDataFromServer();
+                // 刷新时获取推荐新闻
+                getRecommendedNews();
             }
         });
 
@@ -133,6 +135,50 @@ public class MainNewsFragment extends Fragment {
                         }
                     }
                 });
+    }
+
+    /**
+     * 获取推荐新闻数据
+     */
+    private void getRecommendedNews() {
+        OkHttpUtils.get()
+                .url(MAIN_URL)
+                .build()
+                .execute(new StringCallback() {
+                    @Override
+                    public void onError(Call call, Exception e, int id) {
+                        Toast.makeText(mContext, "推荐新闻获取失败", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onResponse(String response, int id) {
+                        // 解析原始新闻数据
+                        Gson gson = new Gson();
+                        NewsBean newsBean = gson.fromJson(response, NewsBean.class);
+                        if (newsBean != null && newsBean.result != null) {
+                            List<NewsDetailList> allNews = newsBean.result.data;
+                            // 根据用户兴趣推荐新闻
+                            List<NewsDetailList> recommendedNews = RecommendationUtils.recommendNews(allNews);
+                            // 显示推荐新闻
+                            showRecommendedNews(recommendedNews);
+                        }
+                    }
+                });
+    }
+
+    /**
+     * 显示推荐新闻
+     * @param recommendedNews 推荐新闻列表
+     */
+    private void showRecommendedNews(List<NewsDetailList> recommendedNews) {
+        if (recommendedNews != null && recommendedNews.size() > 0) {
+            // 将推荐新闻添加到现有列表的顶部
+            mHomeList.addAll(0, recommendedNews);
+            mTopList = mHomeList.subList(0, 5);
+            mItemList = mHomeList.subList(5, mHomeList.size());
+            adapter.notifyDataSetChanged();
+            Toast.makeText(mContext, "已为您推荐" + recommendedNews.size() + "条相关新闻", Toast.LENGTH_SHORT).show();
+        }
     }
 
     public void parseData(String result) {
