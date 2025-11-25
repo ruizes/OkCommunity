@@ -121,6 +121,16 @@ public class MainActivity extends AppCompatActivity implements
         changeFragment(HomeFragment.newInstance(this, mManager));
 
         startService(new Intent(MainActivity.this, CommentService.class));
+        // 启动语音服务
+        startVoiceService();
+    }
+
+    /**
+     * 启动语音服务
+     */
+    private void startVoiceService() {
+        Intent intent = new Intent(this, VoiceService.class);
+        startService(intent);
     }
 
     @Override
@@ -139,6 +149,9 @@ public class MainActivity extends AppCompatActivity implements
     protected void onDestroy() {
         super.onDestroy();
         EventBus.getDefault().unregister(this);
+        // 停止语音服务
+        Intent intent = new Intent(this, VoiceService.class);
+        stopService(intent);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

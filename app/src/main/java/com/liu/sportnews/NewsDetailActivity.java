@@ -70,6 +70,8 @@ public class NewsDetailActivity extends AppCompatActivity {
 
     private static final String SELECTED = "1";
     private static final String UNSELECTED = "0";
+    private static final String LIKED = "liked";
+    private static final String UNLIKED = "unliked";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,6 +90,7 @@ public class NewsDetailActivity extends AppCompatActivity {
 
         initData();
         setSelected();
+        setLikeStatus();
         setListener();
 
         mWebView.setWebViewClient(new WebViewClient() {
@@ -101,6 +104,8 @@ public class NewsDetailActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 mProgressBar.setVisibility(View.GONE);
+                // 更新用户兴趣标签（浏览）
+                updateUserInterest("browse");
             }
         });
 
@@ -194,6 +199,7 @@ public class NewsDetailActivity extends AppCompatActivity {
                 mFab.setSelected(false);
             }
         }
+        }
     }
 
     private void setListener() {
@@ -234,6 +240,8 @@ public class NewsDetailActivity extends AppCompatActivity {
                                         mFab.setSelected(true);
                                         Snackbar.make(mCtbLayout, "收藏成功", Snackbar.LENGTH_SHORT).show();
                                         SharedPrerensUtils.setString(mContext, mNewsUrl, SELECTED);
+                                        // 更新用户兴趣标签（收藏）
+                                        updateUserInterest("collect");
                                     } else {
                                         Snackbar.make(mCtbLayout, "网络异常", Snackbar.LENGTH_SHORT).show();
                                     }
@@ -274,6 +282,54 @@ public class NewsDetailActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    /**
+     * 设置点赞状态
+     */
+    private void setLikeStatus() {
+        String isLiked = SharedPrerensUtils.getString(mContext, mNewsUrl + "_like");
+        if (TextUtils.isEmpty(isLiked)) {
+            // 默认未点赞
+            SharedPrerensUtils.setString(mContext, mNewsUrl + "_like", UNLIKED);
+        }
+    }
+
+    /**
+     * 点赞/取消点赞
+     */
+    private void toggleLike() {
+        String isLiked = SharedPrerensUtils.getString(mContext, mNewsUrl + "_like");
+        if (UNLIKED.equals(isLiked)) {
+            SharedPrerensUtils.setString(mContext, mNewsUrl + "_like", LIKED);
+            Snackbar.make(mCtbLayout, "点赞成功", Snackbar.LENGTH_SHORT).show();
+            // 更新用户兴趣标签（点赞）
+            updateUserInterest("like");
+        } else {
+            SharedPrerensUtils.setString(mContext, mNewsUrl + "_like", UNLIKED);
+            Snackbar.make(mCtbLayout, "取消点赞", Snackbar.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * 更新用户兴趣标签
+     * @param actionType 操作类型：browse, collect, like
+     */
+    private void updateUserInterest(String actionType) {
+        // 获取新闻分类
+        String category = getNewsCategory();
+        // 更新用户兴趣标签
+        RecommendationUtils.updateUserInterest(category, actionType);
+    }
+
+    /**
+     * 获取新闻分类
+     * @return 新闻分类
+     */
+    private String getNewsCategory() {
+        // 这里可以根据新闻的url、title等信息判断分类
+        // 暂时返回默认分类
+        return "top";
     }
 
 }
