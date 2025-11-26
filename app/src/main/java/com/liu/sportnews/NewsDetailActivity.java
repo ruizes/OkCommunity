@@ -90,6 +90,12 @@ public class NewsDetailActivity extends AppCompatActivity {
         setSelected();
         setListener();
 
+        // 记录用户浏览行为
+        if (Config.login_status) {
+            String newsId = String.valueOf(System.currentTimeMillis()); // 使用时间戳作为临时新闻ID
+            UserBehaviorUtils.recordUserBehavior(Config.login_name, newsId, mTitle, "", mNewsUrl, UserBehaviorUtils.BEHAVIOR_VIEW);
+        }
+
         mWebView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
@@ -234,6 +240,11 @@ public class NewsDetailActivity extends AppCompatActivity {
                                         mFab.setSelected(true);
                                         Snackbar.make(mCtbLayout, "收藏成功", Snackbar.LENGTH_SHORT).show();
                                         SharedPrerensUtils.setString(mContext, mNewsUrl, SELECTED);
+                                        // 记录用户收藏行为
+                                        if (Config.login_status) {
+                                            String newsId = String.valueOf(System.currentTimeMillis()); // 使用时间戳作为临时新闻ID
+                                            UserBehaviorUtils.recordUserBehavior(Config.login_name, newsId, mTitle, "", mNewsUrl, UserBehaviorUtils.BEHAVIOR_COLLECT);
+                                        }
                                     } else {
                                         Snackbar.make(mCtbLayout, "网络异常", Snackbar.LENGTH_SHORT).show();
                                     }

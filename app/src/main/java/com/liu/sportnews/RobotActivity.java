@@ -52,6 +52,9 @@ public class RobotActivity extends AppCompatActivity {
     @BindView(R.id.pic_toolbar)
     Toolbar mToolbar;
 
+    @BindView(R.id.btn_voice_interaction)
+    Button mBtnVoiceInteraction;
+
     @BindView(R.id.pic_recycler)
     RecyclerView mRecycler;
 
@@ -81,6 +84,15 @@ public class RobotActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 finish();
+            }
+        });
+
+        // 设置语音交互按钮点击事件
+        mBtnVoiceInteraction.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(RobotActivity.this, VoiceInteractionActivity.class);
+                startActivity(intent);
             }
         });
 
