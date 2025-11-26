@@ -25,6 +25,16 @@ public class DatabaseHelper extends SQLiteOpenHelper{
             " underwrite," +
             " headUrl)";
 
+    public static final String CREATE_USER_BEHAVIOR = "create table UserBehavior (" +
+            " id integer primary key autoincrement," +
+            " username text," +
+            " news_id text," +
+            " news_title text," +
+            " news_category text," +
+            " news_url text," +
+            " behavior_type integer," +
+            " behavior_time text)";
+
     public DatabaseHelper(Context context, String name, SQLiteDatabase.CursorFactory factory, int version) {
         super(context, name, factory, version);
     }
@@ -33,10 +43,13 @@ public class DatabaseHelper extends SQLiteOpenHelper{
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(CREATE_CHAT);
         db.execSQL(CREATE_INFO);
+        db.execSQL(CREATE_USER_BEHAVIOR);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-
+        if (oldVersion < 2) {
+            db.execSQL(CREATE_USER_BEHAVIOR);
+        }
     }
 }

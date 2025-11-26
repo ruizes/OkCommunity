@@ -101,6 +101,7 @@ public class MainActivity extends AppCompatActivity implements
         EventBus.getDefault().register(this);
         Logger.init("MainActivity");
         InfoDBServerUtils.createDatabase(getApplicationContext());//创建数据库
+        UserBehaviorUtils.init(getApplicationContext());//初始化用户行为工具类
 
         //设置toolbar
         mToolbar.setTitleTextColor(Color.WHITE);
